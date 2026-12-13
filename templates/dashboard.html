@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Дневник питания{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Добро пожаловать, {{ current_user.name }}!</h2>
+        <p class="text-muted">Сегодня: {{ today.strftime('%d.%m.%Y') }}</p>
+        
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ "%.0f"|format(total_calories) }}</h5>
+                        <p class="card-text">ккал</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ "%.1f"|format(total_carbs) }} г</h5>
+                        <p class="card-text">углеводов</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ "%.1f"|format(total_xe) }}</h5>
+                        <p class="card-text">ХЕ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>Приемы пищи сегодня</h4>
+            <a href="{{ url_for('add_meal') }}" class="btn btn-primary">Добавить прием</a>
+        </div>
+
+        {% if meals %}
+            {% for meal in meals %}
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between">
+                    <h5 class="mb-0">
+                        {% if meal.meal_type == 'breakfast' %}Завтрак
+                        {% elif meal.meal_type == 'lunch' %}Обед
+                        {% elif meal.meal_type == 'dinner' %}Ужин
+                        {% else %}Перекус
+                        {% endif %}
+                    </h5>
+                    <span class="text-muted">{{ meal.time.strftime('%H:%M') }}</span>
+                </div>
+                <div class="card-body">
+                    {% if meal.items %}
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Продукт</th>
+                                    <th>Вес</th>
+                                    <th>Ккал</th>
+                                    <th>Угл.</th>
+                                    <th>ХЕ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in meal.items %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.weight }} г</td>
+                                    <td>{{ "%.0f"|format(item.calories) }}</td>
+                                    <td>{{ "%.1f"|format(item.carbs) }} г</td>
+                                    <td>{{ "%.1f"|format(item.carbs / 12) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-secondary">
+                                    <td><strong>Итого</strong></td>
+                                    <td></td>
+                                    <td><strong>{{ "%.0f"|format(meal.total_calories) }}</strong></td>
+                                    <td><strong>{{ "%.1f"|format(meal.total_carbs) }} г</strong></td>
+                                    <td><strong>{{ "%.1f"|format(meal.total_xe) }}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    {% else %}
+                        <p class="text-muted mb-0">Продукты не добавлены</p>
+                    {% endif %}
+                    {% if meal.notes %}
+                        <p class="mt-2"><small>Заметки: {{ meal.notes }}</small></p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                Приемы пищи на сегодня не добавлены. <a href="{{ url_for('add_meal') }}">Добавить первый прием пищи</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Глюкоза</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('add_glucose') }}" class="btn btn-outline-primary btn-sm mb-3">Добавить запись</a>
+                
+                {% if glucose_records %}
+                    {% for record in glucose_records %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ "%.1f"|format(record.value) }} ммоль/л</strong>
+                            <small class="text-muted">{{ record.created_at.strftime('%H:%M') }}</small>
+                        </div>
+                        <small class="text-muted">
+                            {% if record.measurement_type == 'fasting' %}Натощак
+                            {% elif record.measurement_type == 'after_meal' %}После еды
+                            {% elif record.measurement_type == 'before_bed' %}Перед сном
+                            {% else %}Другое
+                            {% endif %}
+                        </small>
+                        {% if record.notes %}
+                            <p class="mt-1 mb-0"><small>{{ record.notes }}</small></p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Записи не добавлены</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('add_meal') }}" class="btn btn-primary">Добавить прием пищи</a>
+                    <a href="{{ url_for('add_glucose') }}" class="btn btn-outline-primary">Добавить глюкозу</a>
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">История питания</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

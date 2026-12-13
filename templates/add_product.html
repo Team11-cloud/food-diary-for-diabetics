@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить новый продукт{% endblock %}
+
+{% block content %}
+<h2>Добавить новый продукт в базу</h2>
+<p>Продукт "{{ request.args.get('product_name') }}" не найден. Пожалуйста, укажите его параметры на 100 г.</p>
+
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+        {{ form.name.label(class="form-label") }}
+        {{ form.name(class="form-control", readonly=request.args.get('product_name') is not none) }}
+        {% if form.name.errors %}<div class="text-danger">{{ form.name.errors[0] }}</div>{% endif %}
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            {{ form.calories.label(class="form-label") }}
+            {{ form.calories(class="form-control", step="0.1") }}
+            {% if form.calories.errors %}<div class="text-danger">{{ form.calories.errors[0] }}</div>{% endif %}
+        </div>
+        <div class="col-md-4 mb-3">
+            {{ form.proteins.label(class="form-label") }}
+            {{ form.proteins(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-4 mb-3">
+            {{ form.fats.label(class="form-label") }}
+            {{ form.fats(class="form-control", step="0.1") }}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            {{ form.carbs.label(class="form-label") }}
+            {{ form.carbs(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-4 mb-3">
+            {{ form.sugar.label(class="form-label") }}
+            {{ form.sugar(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-4 mb-3">
+            {{ form.fiber.label(class="form-label") }}
+            {{ form.fiber(class="form-control", step="0.1") }}
+        </div>
+    </div>
+    <input type="hidden" name="meal_id" value="{{ meal_id }}">
+    <input type="hidden" name="weight" value="{{ weight }}">
+    <button type="submit" class="btn btn-primary">Сохранить продукт</button>
+    {% if meal_id %}
+        <a href="{{ url_for('add_food', meal_id=meal_id) }}" class="btn btn-secondary">Назад</a>
+    {% else %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Отмена</a>
+    {% endif %}
+</form>
+{% endblock %}

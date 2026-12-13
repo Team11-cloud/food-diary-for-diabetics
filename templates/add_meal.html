@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить прием пищи{% endblock %}
+
+{% block content %}
+<h2>Добавить прием пищи</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+        {{ form.meal_type.label(class="form-label") }}
+        {{ form.meal_type(class="form-select") }}
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {{ form.date.label(class="form-label") }}
+            {{ form.date(class="form-control", type="date") }}
+        </div>
+        <div class="col-md-6 mb-3">
+            {{ form.time.label(class="form-label") }}
+            {{ form.time(class="form-control", type="time") }}
+        </div>
+    </div>
+    <div class="mb-3">
+        {{ form.notes.label(class="form-label") }}
+        {{ form.notes(class="form-control", rows="3") }}
+    </div>
+    <button type="submit" class="btn btn-primary">Создать прием пищи</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

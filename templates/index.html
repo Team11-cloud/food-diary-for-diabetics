@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Дневник питания для диабетиков{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1>Дневник питания для диабетиков</h1>
+    <p class="lead">Контролируйте уровень сахара, считайте ХЕ и ведите дневник питания</p>
+    {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Зарегистрироваться</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">Войти</a>
+    {% else %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Перейти в дневник</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить продукты{% endblock %}
+
+{% block content %}
+<h2>Добавить продукты к приему пищи</h2>
+<p>Прием: 
+    {% if meal.meal_type == 'breakfast' %}Завтрак
+    {% elif meal.meal_type == 'lunch' %}Обед
+    {% elif meal.meal_type == 'dinner' %}Ужин
+    {% else %}Перекус
+    {% endif %} 
+    от {{ meal.date.strftime('%d.%m.%Y') }} {{ meal.time.strftime('%H:%M') }}
+</p>
+
+<form method="POST" id="food-form">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="product_name" class="form-label">Название продукта</label>
+            <input type="text" class="form-control" id="product_name" name="product_name" 
+                   value="{{ form.product_name.data if form.product_name.data else '' }}" 
+                   autocomplete="off" required>
+            <div id="product-suggestions" class="list-group" style="position: absolute; z-index: 1000;"></div>
+        </div>
+        <div class="col-md-3">
+            <label for="weight" class="form-label">Вес (г)</label>
+            <input type="number" step="1" class="form-control" id="weight" name="weight" required>
+        </div>
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-primary">Добавить</button>
+        </div>
+    </div>
+</form>
+
+<hr>
+
+<h4 class="mt-4">Добавленные продукты</h4>
+{% if meal.items %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Продукт</th>
+            <th>Вес</th>
+            <th>Ккал</th>
+            <th>Углеводы</th>
+            <th>ХЕ</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in meal.items %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.weight }} г</td>
+            <td>{{ "%.0f"|format(item.calories) }}</td>
+            <td>{{ "%.1f"|format(item.carbs) }} г</td>
+            <td>{{ "%.1f"|format(item.carbs / 12) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">Пока нет добавленных продуктов.</p>
+{% endif %}
+
+<a href="{{ url_for('dashboard') }}" class="btn btn-success">Завершить и вернуться на главную</a>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const productInput = document.getElementById('product_name');
+    const suggestionsDiv = document.getElementById('product-suggestions');
+    
+    productInput.addEventListener('input', function() {
+        const query = this.value;
+        if (query.length < 2) {
+            suggestionsDiv.innerHTML = '';
+            return;
+        }
+        
+        fetch(`/api/products?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(products => {
+                suggestionsDiv.innerHTML = '';
+                products.forEach(product => {
+                    const item = document.createElement('a');
+                    item.href = '#';
+                    item.className = 'list-group-item list-group-item-action';
+                    item.textContent = product.name;
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        productInput.value = product.name;
+                        suggestionsDiv.innerHTML = '';
+                    });
+                    suggestionsDiv.appendChild(item);
+                });
+            });
+    });
+    
+    // Скрывать подсказки при клике вне поля
+    document.addEventListener('click', function(e) {
+        if (e.target !== productInput) {
+            suggestionsDiv.innerHTML = '';
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

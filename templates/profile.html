@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<h2>Профиль пользователя</h2>
+<div class="card">
+    <div class="card-body">
+        <p><strong>Имя:</strong> {{ current_user.name }}</p>
+        <p><strong>Email:</strong> {{ current_user.email or 'не указан' }}</p>
+        <p><strong>Телефон:</strong> {{ current_user.phone or 'не указан' }}</p>
+        <p><strong>Тип диабета:</strong> {{ current_user.diabetes_type }} тип</p>
+        <p><strong>Дата регистрации:</strong> {{ current_user.created_at.strftime('%d.%m.%Y') }}</p>
+    </div>
+</div>
+{% endblock %}

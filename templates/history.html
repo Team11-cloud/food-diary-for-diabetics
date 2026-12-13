@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}История питания{% endblock %}
+
+{% block content %}
+<h2>История приемов пищи</h2>
+
+<!-- Форма фильтрации по датам -->
+<form method="GET" class="row g-3 mb-4">
+    <div class="col-auto">
+        <label for="start_date" class="visually-hidden">Начальная дата</label>
+        <input type="date" class="form-control" id="start_date" name="start_date" value="{{ request.args.get('start_date', '') }}">
+    </div>
+    <div class="col-auto">
+        <label for="end_date" class="visually-hidden">Конечная дата</label>
+        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ request.args.get('end_date', '') }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Фильтровать</button>
+        <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">Сброс</a>
+    </div>
+</form>
+
+{% if meals.items %}
+    {% for meal in meals.items %}
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between">
+            <span>
+                <strong>{{ meal.date.strftime('%d.%m.%Y') }}</strong> |
+                {% if meal.meal_type == 'breakfast' %}Завтрак
+                {% elif meal.meal_type == 'lunch' %}Обед
+                {% elif meal.meal_type == 'dinner' %}Ужин
+                {% else %}Перекус
+                {% endif %}
+                в {{ meal.time.strftime('%H:%M') }}
+            </span>
+            <span class="badge bg-info">ХЕ: {{ meal.total_xe }}</span>
+        </div>
+        <div class="card-body">
+            {% if meal.items %}
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Продукт</th>
+                            <th>Вес</th>
+                            <th>Ккал</th>
+                            <th>Угл.</th>
+                            <th>ХЕ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in meal.items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.weight }} г</td>
+                            <td>{{ "%.0f"|format(item.calories) }}</td>
+                            <td>{{ "%.1f"|format(item.carbs) }} г</td>
+                            <td>{{ "%.1f"|format(item.carbs / 12) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-muted">Нет продуктов</p>
+            {% endif %}
+            {% if meal.notes %}
+                <small>Заметки: {{ meal.notes }}</small>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Пагинация -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if meals.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('history', page=meals.prev_num, start_date=request.args.get('start_date'), end_date=request.args.get('end_date')) }}">Предыдущая</a></li>
+            {% endif %}
+            {% for page_num in meals.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == meals.page %}active{% endif %}"><a class="page-link" href="{{ url_for('history', page=page_num, start_date=request.args.get('start_date'), end_date=request.args.get('end_date')) }}">{{ page_num }}</a></li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+            {% endfor %}
+            {% if meals.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('history', page=meals.next_num, start_date=request.args.get('start_date'), end_date=request.args.get('end_date')) }}">Следующая</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% else %}
+    <p class="alert alert-info">Нет записей за выбранный период.</p>
+{% endif %}
+{% endblock %}

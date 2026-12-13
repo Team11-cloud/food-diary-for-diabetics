@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить уровень глюкозы{% endblock %}
+
+{% block content %}
+<h2>Добавить запись глюкозы</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+        {{ form.value.label(class="form-label") }}
+        {{ form.value(class="form-control", step="0.1") }}
+        {% if form.value.errors %}<div class="text-danger">{{ form.value.errors[0] }}</div>{% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.measurement_type.label(class="form-label") }}
+        {{ form.measurement_type(class="form-select") }}
+    </div>
+    <div class="mb-3">
+        {{ form.notes.label(class="form-label") }}
+        {{ form.notes(class="form-control", rows="3") }}
+    </div>
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}
